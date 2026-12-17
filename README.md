@@ -33,4 +33,4 @@
 
 ## Capstone Project (CP 2026)
 
-Материалы курса Capstone Project лежат в `docs/capstone/`. PA1 (Problem Definition and Related Work): [отчёт](docs/capstone/pa1/PA1_Problem_Definition_and_Related_Work.md) и [PDF](docs/capstone/pa1/PA1_Problem_Definition_and_Related_Work.pdf). Использование ИИ фиксируется в [docs/ai-log.md](docs/ai-log.md). Стартовое состояние курса — последний коммит `main` до 14 декабря 2026 года (`73614f7`).
+Материалы курса Capstone Project лежат в `docs/capstone/`. PA1 (Problem Definition and Related Work): сдаваемый отчёт до 4 страниц — [PDF](docs/capstone/pa1/PA1_Report.pdf), [Markdown](docs/capstone/pa1/PA1_Report.md); расширенная версия с полным разбором — [PDF](docs/capstone/pa1/PA1_Problem_Definition_and_Related_Work.pdf). Использование ИИ фиксируется в [docs/ai-log.md](docs/ai-log.md). Стартовое состояние курса — последний коммит `main` до 14 декабря 2026 года (`73614f7`).
