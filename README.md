@@ -30,3 +30,7 @@
 Для следующего шага подготовлены [черновики подтверждения с компанией, интервью, отзыва руководителя и плана задач YouTrack](docs/predefense/followup/README.md). Они не заменяют реальные беседы и отзыв: пустые поля заполняются после получения ответов.
 
 Контрольная версия для первой сдачи — [тег `prob-period-1`](https://github.com/Gapo-7/DIPLOMA/tree/prob-period-1). Документы для загрузки нужно брать именно из этой версии; последующие изменения в `main` не входят в неё автоматически.
+
+## Capstone Project (CP 2026)
+
+Материалы курса Capstone Project лежат в `docs/capstone/`. PA1 (Problem Definition and Related Work): [отчёт](docs/capstone/pa1/PA1_Problem_Definition_and_Related_Work.md) и [PDF](docs/capstone/pa1/PA1_Problem_Definition_and_Related_Work.pdf). Использование ИИ фиксируется в [docs/ai-log.md](docs/ai-log.md). Стартовое состояние курса — последний коммит `main` до 14 декабря 2026 года (`73614f7`).
