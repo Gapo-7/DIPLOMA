@@ -1,0 +1,29 @@
+{% load i18n static %}{% get_current_language as LANG %}<!DOCTYPE html>
+<html lang="{{ LANG }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} — АЛАУ ТЕРМ</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main">{% translate "К содержанию" %}</a>
+<header class="site-header">
+  <div class="container header-top" style="padding-left:20px;padding-right:20px">
+    <a class="logo" href="{% url 'home' %}"><img src="{% static 'img/logo.svg' %}" alt="АЛАУ ТЕРМ" width="220" height="47"></a>
+    <div class="header-actions" style="margin-left:auto">
+      <nav class="lang-switch" aria-label="{% translate 'Язык' %}">
+        <a href="/ru{{ request.path|slice:'3:' }}" hreflang="ru" lang="ru"{% if LANG == 'ru' %} class="active" aria-current="true"{% endif %}>RU</a><a href="/kk{{ request.path|slice:'3:' }}" hreflang="kk" lang="kk"{% if LANG == 'kk' %} class="active" aria-current="true"{% endif %}>KZ</a>
+      </nav>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="container" style="max-width:1000px;padding-top:24px;padding-bottom:40px">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% load static %}<!doctype html><html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Заявки{% endblock %} · Alau Term CRM</title>
+<link rel="icon" href="{% static 'portal/mark.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'portal/site.css' %}"></head>
+<body class="crm-body"><a class="skip" href="#main">Перейти к содержанию</a>
+<header class="crm-nav"><div class="crm-wrap crm-nav-inner">
+  <a class="brand" href="{% url 'dashboard' %}"><img src="{% static 'portal/mark.svg' %}" alt=""><span>Alau Term <small>CRM</small></span></a>
+  {% if user.is_authenticated %}<nav aria-label="Рабочая навигация"><a href="{% url 'dashboard' %}">Заявки</a>{% if user.is_superuser %}<a href="{% url 'admin:index' %}">Управление</a>{% endif %}</nav>
+  <div class="crm-user"><span>{{ user.get_full_name|default:user.username }}<small>{% if user.is_superuser %}Администратор{% else %}Менеджер{% endif %}</small></span><form method="post" action="{% url 'staff_logout' %}">{% csrf_token %}<button class="button secondary compact" type="submit">Выйти</button></form></div>{% endif %}
+</div></header>
+<main class="crm-wrap crm-main" id="main">{% block content %}{% endblock %}</main></body></html>

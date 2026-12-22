@@ -1,0 +1,14 @@
+{% load i18n %}{% csrf_token %}
+<input type="hidden" name="form_key" value="{{ form_key }}">
+<div class="hp-field" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+{% if form.errors %}
+<div class="alert alert-error" role="alert">
+  <div><strong>{% translate "Заявка не отправлена. Проверьте поля:" %}</strong>
+    <ul class="mb-0">
+      {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      {% for field in form %}{% if field.errors %}<li><a style="color:inherit;text-decoration:underline" href="#{{ field.id_for_label|default:field.auto_id }}">{{ field.label }}</a></li>{% endif %}{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+<p class="muted small">{% translate "Поля со знаком * обязательны." %}</p>

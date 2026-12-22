@@ -23,7 +23,25 @@
 
 ## Как посмотреть текущий прототип
 
-Откройте `prototype/snapshot/ru/index.html` или `prototype/snapshot/kk/index.html` через локальный HTTP-сервер с корнем `prototype/snapshot/`: страницы используют абсолютные пути `/static/`. Для повторения аудита из корня репозитория выполните `python scripts/audit_snapshot.py`. Инструкцию запуска и тестов самого приложения добавим после появления рабочего кода.
+Откройте `prototype/snapshot/ru/index.html` или `prototype/snapshot/kk/index.html` через локальный HTTP-сервер с корнем `prototype/snapshot/`: страницы используют абсолютные пути `/static/`. Для повторения аудита из корня репозитория выполните `python scripts/audit_snapshot.py`.
+
+## Как запустить приложение
+
+Приложение на Django лежит в корне репозитория: `portal/` — данные, роли и CRM ([ALAU-9](https://gapar1.youtrack.cloud/issue/ALAU-9)), `intake/` — публичные формы заявок на русском и казахском ([ALAU-10](https://gapar1.youtrack.cloud/issue/ALAU-10)). Нужен Python 3.12 или новее; команды для PowerShell из корня репозитория:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py createsuperuser
+.venv\Scripts\python manage.py runserver 127.0.0.1:8020 --insecure
+```
+
+- Формы: <http://127.0.0.1:8020/ru/> и <http://127.0.0.1:8020/kk/>.
+- CRM: <http://127.0.0.1:8020/crm/>. Роли, PostgreSQL и устройство таблиц описаны в [docs/data-and-roles.md](docs/data-and-roles.md).
+- Тесты: `.venv\Scripts\python manage.py test`.
+
+Данные для проверки — только вымышленные. Ещё не сделаны: вложения к заявкам, работа с заявками и выездами в CRM, публичный каталог.
 
 Работу ведём в [YouTrack: Alau Term — diploma project](https://gapar1.youtrack.cloud/projects/ALAU). Там открыты задачи `ALAU-1`–`ALAU-15` с критериями готовности; [список и распределение](docs/predefense/followup/youtrack-plan.md) связывает их с планом. Рамазан приглашён в проект и назначен исполнителем семи задач по документам, публичным формам, RU/KK интерфейсу, проверке и демонстрации. Не записываем пароли, ключи и личные данные в Git; конфигурацию новой серверной части оформим отдельными файлами с заглушками.
 
