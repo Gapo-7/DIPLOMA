@@ -1,0 +1,5 @@
+{% extends "crm/base.html" %}
+{% block title %}{{ case.number }}{% endblock %}
+{% block content %}<h1>{{ case.number }}</h1>
+<section class="panel"><p>{{ case.get_kind_display }} · {{ case.get_status_display }}</p><p>{{ case.customer }}, {{ case.phone }}</p>{% if case.details %}<p>{{ case.details|linebreaksbr }}</p>{% endif %}</section>
+<section class="panel"><h2>История</h2>{% for event in events %}<p><strong>{{ event.title }}</strong><br>{{ event.reported_at|date:"d.m.Y H:i" }}{% if event.actor_name %} · {{ event.actor_name }}{% endif %}{% if event.detail %}<br>{{ event.detail|linebreaksbr }}{% endif %}</p>{% empty %}<p>Записей пока нет.</p>{% endfor %}</section>{% endblock %}
