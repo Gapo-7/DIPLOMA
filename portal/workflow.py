@@ -5,20 +5,29 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import Case, Event, Visit
+from .models import Event, SalesLead, ServiceCase, Visit
 
-S = Case.State
+Sale = SalesLead.State
+Repair = ServiceCase.State
 V = Visit.Status
 TRANSITIONS = {
-    S.NEW: {Case.Kind.SALES: [S.CONTACTED, S.LOST], Case.Kind.REPAIR: [S.TRIAGED, S.CANCELLED]},
-    S.CONTACTED: {Case.Kind.SALES: [S.QUOTED, S.LOST]},
-    S.QUOTED: {Case.Kind.SALES: [S.WON, S.LOST]},
-    S.TRIAGED: {Case.Kind.REPAIR: [S.CANCELLED]},
-    S.SCHEDULED: {Case.Kind.REPAIR: [S.EN_ROUTE, S.CANCELLED]},
-    S.EN_ROUTE: {Case.Kind.REPAIR: [S.ON_SITE, S.CANCELLED]},
-    S.ON_SITE: {Case.Kind.REPAIR: [S.COMPLETED, S.CANCELLED]},
+    SalesLead: {
+        Sale.NEW: [Sale.CONTACTED, Sale.LOST],
+        Sale.CONTACTED: [Sale.QUOTED, Sale.LOST],
+        Sale.QUOTED: [Sale.WON, Sale.LOST],
+    },
+    ServiceCase: {
+        Repair.NEW: [Repair.TRIAGED, Repair.CANCELLED],
+        Repair.TRIAGED: [Repair.CANCELLED],
+        Repair.SCHEDULED: [Repair.EN_ROUTE, Repair.CANCELLED],
+        Repair.EN_ROUTE: [Repair.ON_SITE, Repair.CANCELLED],
+        Repair.ON_SITE: [Repair.COMPLETED, Repair.CANCELLED],
+    },
 }
-VISIT_STATES = {S.EN_ROUTE: V.EN_ROUTE, S.ON_SITE: V.ON_SITE, S.COMPLETED: V.COMPLETED, S.CANCELLED: V.CANCELLED}
+VISIT_STATES = {
+    Repair.EN_ROUTE: V.EN_ROUTE, Repair.ON_SITE: V.ON_SITE,
+    Repair.COMPLETED: V.COMPLETED, Repair.CANCELLED: V.CANCELLED,
+}
 LIVE_VISIT = (V.BOOKED, V.EN_ROUTE, V.ON_SITE)
 
 
@@ -26,50 +35,50 @@ def is_manager(user):
     return user.is_authenticated and user.groups.filter(name="Managers").exists()
 
 
-def scoped_cases(user):
-    cases = Case.objects.all()
+def scoped(model, user):
+    """Requests of one table that the user may see."""
     if user.is_superuser:
-        return cases
-    return cases.filter(Q(manager=user) | Q(manager__isnull=True))
+        return model.objects.all()
+    return model.objects.filter(Q(manager=user) | Q(manager__isnull=True))
 
 
-def event(case, actor, title, detail="", reported_at=None):
+def event(item, actor, title, detail="", reported_at=None):
+    owner = "sales_lead" if isinstance(item, SalesLead) else "service_case"
     return Event.objects.create(
-        case=case, actor=actor,
+        **{owner: item}, actor=actor,
         actor_name=(actor.get_full_name() or actor.get_username()) if actor else "",
         title=title, detail=detail, reported_at=reported_at or timezone.now(),
     )
 
 
-def targets(case):
-    return [(value, value.label) for value in TRANSITIONS.get(case.status, {}).get(case.kind, [])]
-
-
-def ensure_owner(case, user):
-    if not user.is_superuser and case.manager_id != user.pk:
-        raise ValidationError("Сначала возьмите заявку в работу.")
+def move_visit(case, target):
+    if target not in VISIT_STATES:
+        return
+    visit = case.visits.filter(status__in=LIVE_VISIT).first()
+    if visit:
+        visit.status = VISIT_STATES[target]
+        visit.save(update_fields=["status"])
+    elif target != Repair.CANCELLED:
+        raise ValidationError("Сначала назначьте мастера.")
 
 
 @transaction.atomic
-def transition(case_id, user, data):
-    case = scoped_cases(user).select_for_update().get(pk=case_id)
-    ensure_owner(case, user)
-    target = S(data["target"])
-    if target not in dict(targets(case)):
-        raise ValidationError("Статус изменился. Проверьте карточку и повторите действие.")
-    if data["reported_at"] and data["reported_at"] < case.created_at - timedelta(minutes=1):
+def transition(model, pk, user, target, note="", reported_at=None):
+    item = scoped(model, user).select_for_update().get(pk=pk)
+    if not user.is_superuser and item.manager_id != user.pk:
+        raise ValidationError("Сначала возьмите заявку в работу.")
+    if target not in TRANSITIONS[model].get(item.status, []):
+        raise ValidationError("Такой переход статуса невозможен.")
+    if reported_at and reported_at < item.created_at - timedelta(minutes=1):
         raise ValidationError("Время события не может быть раньше создания заявки.")
-    if case.kind == Case.Kind.REPAIR and target in VISIT_STATES:
-        active = case.visits.filter(status__in=LIVE_VISIT).first()
-        if active:
-            active.status = VISIT_STATES[target]
-            active.save(update_fields=["status"])
-        elif target != S.CANCELLED:
-            raise ValidationError("Сначала назначьте мастера.")
-    title = f"{case.get_status_display()} → {target.label}"
-    case.status = target
-    if case.is_closed:
-        case.outcome = data["note"]
-        case.next_action = ""
-    case.save(update_fields=["status", "outcome", "next_action", "updated_at"])
-    event(case, user, title, data["note"], data["reported_at"])
+    target = model.State(target)
+    if model is ServiceCase:
+        move_visit(item, target)
+    title = f"{item.get_status_display()} → {target.label}"
+    item.status = target
+    if item.is_closed:
+        item.outcome = note
+        item.next_action = ""
+    item.save(update_fields=["status", "outcome", "next_action", "updated_at"])
+    event(item, user, title, note, reported_at)
+    return item

@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 
 
 class TranslatedEntry(models.Model):
@@ -60,17 +61,82 @@ class Technician(models.Model):
         return self.name
 
 
-class Case(models.Model):
-    class Kind(models.TextChoices):
-        SALES = "sales", "Продажа"
-        REPAIR = "repair", "Ремонт"
+class Request(models.Model):
+    """Fields shared by both request tables. It has no table of its own."""
 
+    class Priority(models.TextChoices):
+        NORMAL = "normal", "Обычный"
+        HIGH = "high", "Высокий"
+        URGENT = "urgent", "Срочный"
+
+    class CustomerType(models.TextChoices):
+        INDIVIDUAL = "individual", "Физлицо"
+        COMPANY = "company", "Организация"
+
+    number_prefix = ""
+    closed_states = ()
+
+    submission_key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    priority = models.CharField("Приоритет", max_length=10, choices=Priority.choices, default=Priority.NORMAL)
+    customer_type = models.CharField("Тип клиента", max_length=10, choices=CustomerType.choices, default=CustomerType.INDIVIDUAL)
+    organization = models.CharField("Компания", max_length=200, blank=True)
+    name = models.CharField("Контактное лицо", max_length=120)
+    phone = models.CharField("Телефон", max_length=30)
+    email = models.EmailField("Email", blank=True)
+    city = models.CharField("Город", max_length=100, blank=True)
+    language = models.CharField("Язык", max_length=2, choices=[("ru", "Русский"), ("kk", "Қазақша")])
+    consented_at = models.DateTimeField("Согласие на обработку данных", null=True, blank=True)
+    manager = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="%(class)s_set", verbose_name="Ответственный")
+    next_action = models.CharField("Следующее действие", max_length=200, blank=True)
+    outcome = models.TextField("Итог", blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["manager", "status"])]
+
+    @property
+    def number(self):
+        return f"{self.number_prefix}-{self.pk:06d}"
+
+    @property
+    def is_closed(self):
+        return self.status in self.closed_states
+
+    def __str__(self):
+        return self.number
+
+
+class SalesLead(Request):
     class State(models.TextChoices):
         NEW = "new", "Новая"
         CONTACTED = "contacted", "Связались"
         QUOTED = "quoted", "Предложение отправлено"
         WON = "won", "Продажа завершена"
         LOST = "lost", "Продажа не состоялась"
+
+    number_prefix = "S"
+    closed_states = (State.WON, State.LOST)
+
+    status = models.CharField("Статус", max_length=15, choices=State.choices, default=State.NEW)
+    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL, verbose_name="Товар")
+    items_text = models.TextField("Список товаров", blank=True)
+    allow_analogs = models.BooleanField("Допустимы аналоги", default=False)
+    comment = models.TextField("Комментарий", blank=True)
+
+    class Meta(Request.Meta):
+        verbose_name = "заявка на продажу"
+        verbose_name_plural = "Заявки на продажу"
+
+    def get_absolute_url(self):
+        return reverse("sales_lead", args=[self.pk])
+
+
+class ServiceCase(Request):
+    class State(models.TextChoices):
+        NEW = "new", "Новая"
         TRIAGED = "triaged", "Принята в работу"
         SCHEDULED = "scheduled", "Выезд запланирован"
         EN_ROUTE = "en_route", "Мастер в пути"
@@ -78,44 +144,31 @@ class Case(models.Model):
         COMPLETED = "completed", "Ремонт закрыт"
         CANCELLED = "cancelled", "Отменена"
 
-    class Priority(models.TextChoices):
-        NORMAL = "normal", "Обычный"
-        HIGH = "high", "Высокий"
-        URGENT = "urgent", "Срочный"
+    class ServiceType(models.TextChoices):
+        CLEANING = "cleaning", "Чистка котла и теплообменника"
+        MAINTENANCE = "maintenance", "Техническое обслуживание"
+        BOILER_REPAIR = "boiler_repair", "Диагностика и ремонт котла"
+        BURNER_REPAIR = "burner_repair", "Ремонт горелочного устройства"
+        BURNER_TUNING = "burner_tuning", "Регулировка и настройка горелки"
+        COMMISSIONING = "commissioning", "Пусконаладочные работы (ПНР)"
+        CONTRACT = "contract", "Договорное обслуживание"
 
-    kind = models.CharField(max_length=10, choices=Kind.choices)
-    status = models.CharField(max_length=15, choices=State.choices, default=State.NEW)
-    priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.NORMAL)
-    customer = models.CharField(max_length=100)
-    phone = models.CharField(max_length=30)
-    email = models.EmailField(blank=True)
-    equipment = models.CharField(max_length=150, blank=True)
-    details = models.TextField(blank=True)
-    address = models.CharField(max_length=250, blank=True)
-    language = models.CharField(max_length=2, choices=[("ru", "Русский"), ("kk", "Қазақша")])
-    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
-    service = models.ForeignKey(Service, null=True, blank=True, on_delete=models.SET_NULL)
-    manager = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="cases")
-    next_action = models.CharField(max_length=200, blank=True)
-    outcome = models.TextField(blank=True)
-    receipt = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    number_prefix = "R"
+    closed_states = (State.COMPLETED, State.CANCELLED)
 
-    class Meta:
-        ordering = ["-created_at", "-id"]
-        indexes = [models.Index(fields=["kind", "status"]), models.Index(fields=["manager", "status"])]
+    status = models.CharField("Статус", max_length=15, choices=State.choices, default=State.NEW)
+    service_type = models.CharField("Вид работ", max_length=20, choices=ServiceType.choices)
+    address = models.CharField("Адрес объекта", max_length=300)
+    equipment_model = models.CharField("Модель оборудования", max_length=200, blank=True)
+    description = models.TextField("Описание задачи")
+    preferred_date = models.DateField("Желаемая дата", null=True, blank=True)
 
-    @property
-    def number(self):
-        return f"AL-{self.pk:05d}"
+    class Meta(Request.Meta):
+        verbose_name = "заявка на ремонт"
+        verbose_name_plural = "Заявки на ремонт"
 
-    @property
-    def is_closed(self):
-        return self.status in {self.State.WON, self.State.LOST, self.State.COMPLETED, self.State.CANCELLED}
-
-    def __str__(self):
-        return self.number
+    def get_absolute_url(self):
+        return reverse("service_case", args=[self.pk])
 
 
 class Visit(models.Model):
@@ -127,7 +180,7 @@ class Visit(models.Model):
         CANCELLED = "cancelled", "Отменён"
         RESCHEDULED = "rescheduled", "Перенесён"
 
-    case = models.ForeignKey(Case, on_delete=models.PROTECT, related_name="visits")
+    service_case = models.ForeignKey(ServiceCase, on_delete=models.PROTECT, related_name="visits")
     technician = models.ForeignKey(Technician, on_delete=models.PROTECT, related_name="visits")
     starts_at = models.DateTimeField(db_index=True)
     duration = models.PositiveSmallIntegerField()
@@ -135,7 +188,7 @@ class Visit(models.Model):
 
     class Meta:
         ordering = ["-starts_at", "-pk"]
-        constraints = [models.UniqueConstraint(fields=["case"], condition=models.Q(status__in=["booked", "en_route", "on_site"]), name="one_live_visit_per_case")]
+        constraints = [models.UniqueConstraint(fields=["service_case"], condition=models.Q(status__in=["booked", "en_route", "on_site"]), name="one_live_visit_per_case")]
 
     @property
     def ends_at(self):
@@ -143,7 +196,9 @@ class Visit(models.Model):
 
 
 class Event(models.Model):
-    case = models.ForeignKey(Case, on_delete=models.PROTECT, related_name="events")
+    """One history record. It belongs either to a sale or to a repair."""
+    sales_lead = models.ForeignKey(SalesLead, null=True, blank=True, on_delete=models.PROTECT, related_name="events")
+    service_case = models.ForeignKey(ServiceCase, null=True, blank=True, on_delete=models.PROTECT, related_name="events")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     actor_name = models.CharField(max_length=150, blank=True)
     title = models.CharField(max_length=120)
@@ -153,3 +208,8 @@ class Event(models.Model):
 
     class Meta:
         ordering = ["created_at", "pk"]
+        constraints = [models.CheckConstraint(
+            condition=models.Q(sales_lead__isnull=False, service_case__isnull=True)
+            | models.Q(sales_lead__isnull=True, service_case__isnull=False),
+            name="event_has_one_request",
+        )]

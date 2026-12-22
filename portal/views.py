@@ -9,6 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from . import workflow
+from .models import SalesLead, ServiceCase
 
 
 class StaffAuthentication(AuthenticationForm):
@@ -38,12 +39,14 @@ def staff_required(view):
 @staff_required
 @require_GET
 def dashboard(request):
-    rows = workflow.scoped_cases(request.user).select_related("manager")[:50]
-    return render(request, "crm/dashboard.html", {"rows": rows})
+    return render(request, "crm/dashboard.html", {"tables": [
+        (title, workflow.scoped(model, request.user).select_related("manager")[:50])
+        for title, model in (("Продажи", SalesLead), ("Ремонт", ServiceCase))
+    ]})
 
 
 @staff_required
 @require_GET
-def case_detail(request, pk):
-    case = get_object_or_404(workflow.scoped_cases(request.user).select_related("manager"), pk=pk)
-    return render(request, "crm/case.html", {"case": case, "events": case.events.all()})
+def request_detail(request, pk, model):
+    item = get_object_or_404(workflow.scoped(model, request.user).select_related("manager"), pk=pk)
+    return render(request, "crm/request.html", {"item": item, "events": item.events.all()})
