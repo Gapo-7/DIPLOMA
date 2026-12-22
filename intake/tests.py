@@ -3,12 +3,13 @@ import uuid
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.utils import timezone
 
-from .forms import normalize_phone
-from .models import SalesLead, ServiceCase
+from portal.models import SalesLead, ServiceCase
+
+from .forms import CUSTOMER_TYPES, SERVICE_TYPES, normalize_phone
 
 # Все данные вымышленные.
 CONTACTS = {
@@ -85,6 +86,7 @@ class PublicFormTests(TestCase):
             ("preferred_date", yesterday.isoformat()),
             ("service_type", "unknown"),
             ("name", "   "),
+            ("description", "я" * 5001),
         ]:
             with self.subTest(field=field, value=value):
                 self.assert_rejected(REPAIR_URL, REPAIR, field, **{field: value})
@@ -155,31 +157,36 @@ class PublicFormTests(TestCase):
                     self.assertNotIn(word, html)
 
 
-class QueueTests(TestCase):
+class CrmTests(TestCase):
+    """Заявка с сайта попадает в CRM из ALAU-9."""
+
     def setUp(self):
         self.client.post(SALE_URL, SALE)
         self.client.post(REPAIR_URL, REPAIR)
+        self.items = [SalesLead.objects.get(), ServiceCase.objects.get()]
 
-    def test_anonymous_cannot_open_queue(self):
-        for name in ["saleslead", "servicecase"]:
-            response = self.client.get(f"/admin/intake/{name}/")
-            self.assertRedirects(
-                response, f"/admin/login/?next=/admin/intake/{name}/"
-            )
-
-    def test_manager_sees_requests(self):
-        manager = get_user_model().objects.create_user("manager", is_staff=True)
-        manager.user_permissions.set(
-            Permission.objects.filter(
-                codename__in=["view_saleslead", "view_servicecase"]
-            )
-        )
+    def test_manager_sees_new_requests(self):
+        manager = get_user_model().objects.create_user("manager")
+        manager.groups.add(Group.objects.create(name="Managers"))
         self.client.force_login(manager)
-        for model in [SalesLead, ServiceCase]:
-            item = model.objects.get()
-            url = f"/admin/intake/{model._meta.model_name}/"
-            self.assertContains(self.client.get(url), item.number)
-            self.assertContains(self.client.get(f"{url}{item.pk}/change/"), item.name)
+        for item in self.items:
+            self.assertEqual((item.status, item.manager), ("new", None))
+            self.assertContains(self.client.get("/crm/"), item.number)
+            page = self.client.get(item.get_absolute_url())
+            self.assertContains(page, item.name)
+            self.assertContains(page, "Заявка получена")
+
+    def test_history_starts_once(self):
+        key = uuid.uuid4()
+        for _ in range(2):
+            self.client.post(SALE_URL, {**SALE, "form_key": key})
+        lead = SalesLead.objects.first()
+        self.assertEqual(SalesLead.objects.count(), 2)
+        self.assertEqual(lead.events.count(), 1)
+
+    def test_translated_choices_match_models(self):
+        self.assertEqual(SERVICE_TYPES, ServiceCase.ServiceType.choices)
+        self.assertEqual(CUSTOMER_TYPES, SalesLead.CustomerType.choices)
 
 
 class PhoneTests(TestCase):

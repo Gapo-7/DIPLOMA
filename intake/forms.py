@@ -4,7 +4,23 @@ from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import SalesLead, ServiceCase, ServiceType
+from portal.models import SalesLead, ServiceCase
+
+# Модели CRM подписаны по-русски, поэтому подписи для сайта переводим здесь.
+CUSTOMER_TYPES = [
+    (SalesLead.CustomerType.INDIVIDUAL, _("Физлицо")),
+    (SalesLead.CustomerType.COMPANY, _("Организация")),
+]
+SERVICE_TYPES = [
+    (ServiceCase.ServiceType.CLEANING, _("Чистка котла и теплообменника")),
+    (ServiceCase.ServiceType.MAINTENANCE, _("Техническое обслуживание")),
+    (ServiceCase.ServiceType.BOILER_REPAIR, _("Диагностика и ремонт котла")),
+    (ServiceCase.ServiceType.BURNER_REPAIR, _("Ремонт горелочного устройства")),
+    (ServiceCase.ServiceType.BURNER_TUNING, _("Регулировка и настройка горелки")),
+    (ServiceCase.ServiceType.COMMISSIONING, _("Пусконаладочные работы (ПНР)")),
+    (ServiceCase.ServiceType.CONTRACT, _("Договорное обслуживание")),
+]
+LONG_TEXT = 5000
 
 
 def normalize_phone(value):
@@ -20,10 +36,25 @@ def normalize_phone(value):
     return f"+{digits}" if 11 <= len(digits) <= 15 else None
 
 
+def long_text(label, rows, placeholder="", **kwargs):
+    attrs = {"rows": rows, "placeholder": placeholder}
+    return forms.CharField(
+        label=label, max_length=LONG_TEXT, widget=forms.Textarea(attrs=attrs), **kwargs
+    )
+
+
 class PublicRequestForm(forms.ModelForm):
     consent = forms.BooleanField(
         label=_("Я согласен(на) на обработку персональных данных"),
         error_messages={"required": _("Без согласия мы не можем принять заявку.")},
+    )
+    customer_type = forms.ChoiceField(
+        label=_("Тип клиента"), choices=CUSTOMER_TYPES, widget=forms.RadioSelect,
+        initial=SalesLead.CustomerType.INDIVIDUAL,
+    )
+    city = forms.CharField(
+        label=_("Город"), max_length=100,
+        widget=forms.TextInput(attrs={"list": "cities-list"}),
     )
     # Запас под пробелы и скобки; в базу попадает уже нормализованный номер.
     phone = forms.CharField(
@@ -65,33 +96,42 @@ class PublicRequestForm(forms.ModelForm):
 # Порядок полей совпадает с порядком на странице: по нему строится список ошибок.
 CONTACT_FIELDS = ["customer_type", "organization", "name", "phone", "email", "city"]
 CONTACT_WIDGETS = {
-    "customer_type": forms.RadioSelect,
     "organization": forms.TextInput(attrs={"autocomplete": "organization"}),
     "name": forms.TextInput(attrs={"autocomplete": "name"}),
     "email": forms.EmailInput(attrs={"autocomplete": "email"}),
-    "city": forms.TextInput(attrs={"list": "cities-list"}),
+}
+CONTACT_LABELS = {
+    "organization": _("Компания"),
+    "name": _("Контактное лицо"),
+    "email": "Email",
 }
 
 
 class SalesLeadForm(PublicRequestForm):
+    items_text = long_text(
+        _("Список товаров"),
+        rows=5,
+        placeholder=_("Каждая позиция с новой строки"),
+        help_text=_("Пример: «горелка газовая – 1 шт.», «насос циркуляционный – 2 шт.»"),
+    )
+    comment = long_text(_("Комментарий"), rows=3, required=False)
+
     class Meta:
         model = SalesLead
         fields = ["items_text", "allow_analogs", "comment", *CONTACT_FIELDS]
-        widgets = {
-            **CONTACT_WIDGETS,
-            "items_text": forms.Textarea(
-                attrs={"rows": 5, "placeholder": _("Каждая позиция с новой строки")}
-            ),
-            "comment": forms.Textarea(attrs={"rows": 3}),
-        }
-        help_texts = {
-            "items_text": _(
-                "Пример: «горелка газовая – 1 шт.», «насос циркуляционный – 2 шт.»"
-            ),
-        }
+        widgets = CONTACT_WIDGETS
+        labels = {**CONTACT_LABELS, "allow_analogs": _("Допустимы аналоги")}
 
 
 class ServiceCaseForm(PublicRequestForm):
+    service_type = forms.ChoiceField(
+        label=_("Вид работ"), choices=[("", _("Выберите вид работ")), *SERVICE_TYPES]
+    )
+    description = long_text(
+        _("Описание задачи"),
+        rows=5,
+        placeholder=_("Опишите, что необходимо сделать или какая неисправность"),
+    )
     unknown_model = forms.BooleanField(label=_("Не знаю модель"), required=False)
 
     class Meta:
@@ -110,15 +150,13 @@ class ServiceCaseForm(PublicRequestForm):
             "equipment_model": forms.TextInput(
                 attrs={"placeholder": _("Например, Buderus Logano")}
             ),
-            "description": forms.Textarea(
-                attrs={
-                    "rows": 5,
-                    "placeholder": _(
-                        "Опишите, что необходимо сделать или какая неисправность"
-                    )
-                }
-            ),
             "preferred_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        }
+        labels = {
+            **CONTACT_LABELS,
+            "address": _("Адрес объекта"),
+            "equipment_model": _("Модель оборудования"),
+            "preferred_date": _("Желаемая дата"),
         }
         help_texts = {
             "preferred_date": _("Это пожелание: дату выезда согласуем с вами."),
@@ -129,10 +167,6 @@ class ServiceCaseForm(PublicRequestForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["service_type"].choices = [
-            ("", _("Выберите вид работ")),
-            *ServiceType.choices,
-        ]
         self.fields["unknown_model"].widget.attrs["data-disable-target"] = self[
             "equipment_model"
         ].auto_id

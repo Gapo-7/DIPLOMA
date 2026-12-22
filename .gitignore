@@ -20,6 +20,3 @@ node_modules/
 venv/
 dist/
 build/
-
-# Django development database
-app/db.sqlite3

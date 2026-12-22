@@ -1,7 +1,8 @@
 from django.urls import path
 
+from portal.models import SalesLead, ServiceCase
+
 from . import views
-from .models import SalesLead, ServiceCase
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),

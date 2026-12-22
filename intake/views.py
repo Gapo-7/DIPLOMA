@@ -9,6 +9,8 @@ from django.utils.translation import get_language
 from django.views.decorators.cache import never_cache
 from django.views.generic import FormView, TemplateView
 
+from portal import workflow
+
 from .forms import SalesLeadForm, ServiceCaseForm
 
 
@@ -40,7 +42,7 @@ class RequestFormView(FormView):
         request.consented_at = timezone.now()
         try:
             with transaction.atomic():
-                form.save()
+                workflow.event(form.save(), None, "Заявка получена")
         except IntegrityError:
             # Ошибка не из-за повтора — пусть останется видимой.
             if not type(request).objects.filter(
