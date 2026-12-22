@@ -72,6 +72,9 @@ def transition(model, pk, user, target, note="", reported_at=None):
     if reported_at and reported_at < item.created_at - timedelta(minutes=1):
         raise ValidationError("Время события не может быть раньше создания заявки.")
     target = model.State(target)
+    note = note.strip()
+    if target in model.closed_states and not note:
+        raise ValidationError("Укажите итог или причину закрытия.")
     if model is ServiceCase:
         move_visit(item, target)
     title = f"{item.get_status_display()} → {target.label}"

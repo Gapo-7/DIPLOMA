@@ -17,7 +17,7 @@ User = get_user_model()
 class DataAndRolesTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        group = Group.objects.create(name="Managers")
+        group = Group.objects.get(name="Managers")
         cls.manager = User.objects.create_user("manager")
         cls.other = User.objects.create_user("other")
         group.user_set.add(cls.manager, cls.other)
@@ -85,11 +85,29 @@ class DataAndRolesTests(TestCase):
             service_case=case, technician=Technician.objects.create(name="Тестовый мастер"),
             starts_at=timezone.now(), duration=60)
         ServiceCase.objects.filter(pk=case.pk).update(status="scheduled")
-        for target in ("en_route", "on_site", "completed"):
-            self.move(case, self.manager, target)
+        for target, note in (("en_route", ""), ("on_site", ""), ("completed", "Заменили насос")):
+            self.move(case, self.manager, target, note=note)
             visit.refresh_from_db()
             self.assertEqual((case.status, visit.status), (target, target))
-        self.assertEqual(case.events.count(), 4)
+        self.assertEqual((case.outcome, case.events.count()), ("Заменили насос", 4))
+
+    def test_closing_requires_outcome(self):
+        repair = self.case(manager=self.manager)
+        visit = Visit.objects.create(
+            service_case=repair, technician=Technician.objects.create(name="Тестовый мастер"),
+            starts_at=timezone.now(), duration=60, status="on_site")
+        ServiceCase.objects.filter(pk=repair.pk).update(status="on_site")
+        sale = self.lead(manager=self.manager, status="quoted")
+        for item, targets in ((repair, ("completed", "cancelled")), (sale, ("won", "lost"))):
+            before = "quoted" if item is sale else "on_site"
+            for target in targets:
+                for note in ("", "   "):
+                    with self.subTest(target=target, note=note), self.assertRaises(ValidationError):
+                        self.move(item, self.manager, target, note=note)
+            item.refresh_from_db()
+            self.assertEqual((item.status, item.events.count()), (before, 0))
+        visit.refresh_from_db()
+        self.assertEqual(visit.status, "on_site")
 
     def test_history_cannot_be_lost_with_request_or_user(self):
         lead, case = self.lead(manager=self.other), self.case(manager=self.other)
