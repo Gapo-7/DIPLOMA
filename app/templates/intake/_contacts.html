@@ -1,0 +1,10 @@
+<fieldset id="{{ form.customer_type.auto_id }}" class="field full" style="border:0;margin:0;padding:0">
+  <legend class="label" style="padding:0;margin-bottom:6px">{{ form.customer_type.label }}</legend>
+  <div class="radio-row">{% for radio in form.customer_type %}<label for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</div>
+  {% include "intake/_errors.html" with field=form.customer_type %}
+</fieldset>
+{% include "intake/_field.html" with field=form.organization full=True %}
+{% include "intake/_field.html" with field=form.name %}
+{% include "intake/_field.html" with field=form.phone %}
+{% include "intake/_field.html" with field=form.email %}
+{% include "intake/_field.html" with field=form.city %}

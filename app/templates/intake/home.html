@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Оставить заявку" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Оставить заявку" %}</h1>
+<div class="grid grid-2">
+  <div class="card">
+    <h2>{% translate "Оборудование" %}</h2>
+    <p>{% translate "Перечислите нужные позиции — менеджер подготовит предложение." %}</p>
+    <a class="btn btn-primary" href="{% url 'sales-request' %}">{% translate "Запросить КП" %}</a>
+  </div>
+  <div class="card">
+    <h2>{% translate "Ремонт и обслуживание" %}</h2>
+    <p>{% translate "Опишите неисправность — согласуем работы и дату выезда." %}</p>
+    <a class="btn btn-primary" href="{% url 'service-request' %}">{% translate "Вызвать специалиста" %}</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Заявка принята" %}{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>{% translate "Заявка принята" %}</h1>
+  <p>{% translate "Номер заявки:" %} <strong>{{ number }}</strong></p>
+  <p>{% translate "Сохраните номер: по нему менеджер найдёт вашу заявку." %}</p>
+  <a class="btn btn-outline" href="{% url 'home' %}">{% translate "На главную" %}</a>
+</div>
+{% endblock %}

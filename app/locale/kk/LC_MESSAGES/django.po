@@ -1,0 +1,254 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: alau-term\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 23:16+0500\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: intake/forms.py:25
+msgid "Я согласен(на) на обработку персональных данных"
+msgstr "Мен дербес деректерді өңдеуге келісемін"
+
+#: intake/forms.py:26
+msgid "Без согласия мы не можем принять заявку."
+msgstr "Келісімсіз өтінімді қабылдай алмаймыз."
+
+#: intake/forms.py:35
+msgid "Заполните это поле."
+msgstr "Бұл өрісті толтырыңыз."
+
+#: intake/forms.py:36
+msgid "Проверьте адрес почты."
+msgstr "Пошта мекенжайын тексеріңіз."
+
+#: intake/forms.py:42
+msgid "Укажите номер полностью, например +7 701 123-45-67."
+msgstr "Нөмірді толық көрсетіңіз, мысалы +7 701 123-45-67."
+
+#: intake/forms.py:49
+msgid "Не удалось отправить заявку."
+msgstr "Өтінімді жіберу мүмкін болмады."
+
+#: intake/forms.py:73
+msgid "Каждая позиция с новой строки"
+msgstr "Әр позиция жаңа жолдан"
+
+#: intake/forms.py:78
+msgid "Пример: «горелка газовая – 1 шт.», «насос циркуляционный – 2 шт.»"
+msgstr "Мысалы: «газ жанарғысы – 1 дана», «айналым сорғысы – 2 дана»"
+
+#: intake/forms.py:84
+msgid "Не знаю модель"
+msgstr "Модельді білмеймін"
+
+#: intake/forms.py:100
+msgid "Например, Buderus Logano"
+msgstr "Мысалы, Buderus Logano"
+
+#: intake/forms.py:105
+msgid "Опишите, что необходимо сделать или какая неисправность"
+msgstr "Не істеу керектігін немесе қандай ақаулық бар екенін сипаттаңыз"
+
+#: intake/forms.py:112
+msgid "Это пожелание: дату выезда согласуем с вами."
+msgstr "Бұл тілек: шығу күнін сізбен келісеміз."
+
+#: intake/forms.py:115
+msgid "Проверьте дату."
+msgstr "Күнді тексеріңіз."
+
+#: intake/forms.py:121
+msgid "Выберите вид работ"
+msgstr "Жұмыс түрін таңдаңыз"
+
+#: intake/forms.py:131
+msgid "Выберите сегодняшнюю или будущую дату."
+msgstr "Бүгінгі немесе кейінгі күнді таңдаңыз."
+
+#: intake/forms.py:141
+msgid "Укажите модель или отметьте «Не знаю модель»."
+msgstr "Модельді көрсетіңіз немесе «Модельді білмеймін» дегенді белгілеңіз."
+
+#: intake/models.py:8
+msgid "Физлицо"
+msgstr "Жеке тұлға"
+
+#: intake/models.py:9
+msgid "Организация"
+msgstr "Ұйым"
+
+#: intake/models.py:13
+msgid "Чистка котла и теплообменника"
+msgstr "Қазандық пен жылуалмастырғышты тазалау"
+
+#: intake/models.py:14
+msgid "Техническое обслуживание"
+msgstr "Техникалық қызмет көрсету"
+
+#: intake/models.py:15
+msgid "Диагностика и ремонт котла"
+msgstr "Қазандықты диагностикалау және жөндеу"
+
+#: intake/models.py:16
+msgid "Ремонт горелочного устройства"
+msgstr "Жанарғы құрылғысын жөндеу"
+
+#: intake/models.py:17
+msgid "Регулировка и настройка горелки"
+msgstr "Жанарғыны реттеу және баптау"
+
+#: intake/models.py:18
+msgid "Пусконаладочные работы (ПНР)"
+msgstr "Іске қосу-баптау жұмыстары"
+
+#: intake/models.py:19
+msgid "Договорное обслуживание"
+msgstr "Шарт бойынша қызмет көрсету"
+
+#: intake/models.py:32
+msgid "Тип клиента"
+msgstr "Клиент түрі"
+
+#: intake/models.py:37
+msgid "Компания"
+msgstr "Компания"
+
+#: intake/models.py:38
+msgid "Контактное лицо"
+msgstr "Байланыс тұлғасы"
+
+#: intake/models.py:39
+msgid "Телефон"
+msgstr "Телефон"
+
+#: intake/models.py:41
+msgid "Город"
+msgstr "Қала"
+
+#: intake/models.py:59
+msgid "Список товаров"
+msgstr "Тауарлар тізімі"
+
+#: intake/models.py:60
+msgid "Допустимы аналоги"
+msgstr "Баламаларға рұқсат"
+
+#: intake/models.py:61
+msgid "Комментарий"
+msgstr "Түсініктеме"
+
+#: intake/models.py:72
+msgid "Вид работ"
+msgstr "Жұмыс түрі"
+
+#: intake/models.py:74
+msgid "Адрес объекта"
+msgstr "Нысан мекенжайы"
+
+#: intake/models.py:76
+msgid "Модель оборудования"
+msgstr "Жабдық моделі"
+
+#: intake/models.py:78
+msgid "Описание задачи"
+msgstr "Міндет сипаттамасы"
+
+#: intake/models.py:79
+msgid "Желаемая дата"
+msgstr "Қалаулы күн"
+
+#: templates/base.html:11
+msgid "К содержанию"
+msgstr "Мазмұнға өту"
+
+#: templates/base.html:16
+msgid "Язык"
+msgstr "Тіл"
+
+#: templates/intake/_form_start.html:6
+msgid "Заявка не отправлена. Проверьте поля:"
+msgstr "Өтінім жіберілмеді. Өрістерді тексеріңіз:"
+
+#: templates/intake/_form_start.html:14
+msgid "Поля со знаком * обязательны."
+msgstr "* белгісі бар өрістер міндетті."
+
+#: templates/intake/done.html:2 templates/intake/done.html:5
+msgid "Заявка принята"
+msgstr "Өтінім қабылданды"
+
+#: templates/intake/done.html:6
+msgid "Номер заявки:"
+msgstr "Өтінім нөмірі:"
+
+#: templates/intake/done.html:7
+msgid "Сохраните номер: по нему менеджер найдёт вашу заявку."
+msgstr "Нөмірді сақтап қойыңыз: менеджер өтініміңізді сол арқылы табады."
+
+#: templates/intake/done.html:8
+msgid "На главную"
+msgstr "Басты бетке"
+
+#: templates/intake/home.html:2 templates/intake/home.html:4
+msgid "Оставить заявку"
+msgstr "Өтінім қалдыру"
+
+#: templates/intake/home.html:7
+msgid "Оборудование"
+msgstr "Жабдық"
+
+#: templates/intake/home.html:8
+msgid "Перечислите нужные позиции — менеджер подготовит предложение."
+msgstr "Қажетті позицияларды тізіп жазыңыз — менеджер ұсыныс дайындайды."
+
+#: templates/intake/home.html:9 templates/intake/sales_form.html:18
+msgid "Запросить КП"
+msgstr "КҰ сұрау"
+
+#: templates/intake/home.html:12
+msgid "Ремонт и обслуживание"
+msgstr "Жөндеу және қызмет көрсету"
+
+#: templates/intake/home.html:13
+msgid "Опишите неисправность — согласуем работы и дату выезда."
+msgstr "Ақаулықты сипаттаңыз — жұмыстар мен шығу күнін келісеміз."
+
+#: templates/intake/home.html:14
+msgid "Вызвать специалиста"
+msgstr "Маман шақыру"
+
+#: templates/intake/sales_form.html:2
+msgid "Запрос КП по списку оборудования"
+msgstr "Жабдық тізімі бойынша КҰ сұрау"
+
+#: templates/intake/sales_form.html:4
+msgid "Рассчитаем вашу спецификацию"
+msgstr "Спецификацияңызды есептейміз"
+
+#: templates/intake/sales_form.html:5
+msgid "Перечислите нужные позиции. Регистрация не нужна."
+msgstr "Қажетті позицияларды тізіп жазыңыз. Тіркелу қажет емес."
+
+#: templates/intake/sales_form.html:12
+msgid ""
+"Мы можем предложить альтернативные модели отдельной строкой — без скрытой "
+"замены."
+msgstr ""
+"Біз балама модельдерді бөлек жолмен ұсына аламыз — жасырын ауыстырусыз."
+
+#: templates/intake/service_form.html:2
+#: templates/intake/service_form.html:4
+msgid "Заявка на ремонт и обслуживание"
+msgstr "Жөндеу және қызмет көрсету өтінімі"
+
+#: templates/intake/service_form.html:5
+msgid "Расскажите о задаче — согласуем работы, стоимость и дату выезда."
+msgstr "Міндет туралы айтыңыз — жұмыстарды, бағаны және шығу күнін келісеміз."
+
+#: templates/intake/service_form.html:20
+msgid "Отправить заявку"
+msgstr "Өтінімді жіберу"

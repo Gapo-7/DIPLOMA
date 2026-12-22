@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Запрос КП по списку оборудования" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Рассчитаем вашу спецификацию" %}</h1>
+<p class="muted">{% translate "Перечислите нужные позиции. Регистрация не нужна." %}</p>
+<form class="form-card" method="post" novalidate>
+  {% include "intake/_form_start.html" %}
+  <div class="form-grid">
+    {% include "intake/_field.html" with field=form.items_text full=True %}
+    <div class="field full">
+      <label class="switch" for="{{ form.allow_analogs.id_for_label }}">{{ form.allow_analogs }}
+        <span><strong>{{ form.allow_analogs.label }}</strong><span>{% translate "Мы можем предложить альтернативные модели отдельной строкой — без скрытой замены." %}</span></span></label>
+    </div>
+    {% include "intake/_field.html" with field=form.comment full=True %}
+    {% include "intake/_contacts.html" %}
+    {% include "intake/_form_end.html" %}
+  </div>
+  <div class="form-actions mt-2"><button class="btn btn-primary btn-lg" type="submit">{% translate "Запросить КП" %}</button></div>
+</form>
+{% endblock %}

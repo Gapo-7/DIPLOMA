@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Заявка на ремонт и обслуживание" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Заявка на ремонт и обслуживание" %}</h1>
+<p class="muted">{% translate "Расскажите о задаче — согласуем работы, стоимость и дату выезда." %}</p>
+<form class="form-card" method="post" novalidate>
+  {% include "intake/_form_start.html" %}
+  <div class="form-grid">
+    {% include "intake/_field.html" with field=form.service_type full=True %}
+    {% include "intake/_field.html" with field=form.description full=True %}
+    <div>
+      {% include "intake/_field.html" with field=form.equipment_model must=True %}
+      <label class="check-label small mt-1" for="{{ form.unknown_model.id_for_label }}">{{ form.unknown_model }} {{ form.unknown_model.label }}</label>
+    </div>
+    {% include "intake/_field.html" with field=form.preferred_date %}
+    {% include "intake/_field.html" with field=form.address full=True %}
+    {% include "intake/_contacts.html" %}
+    {% include "intake/_form_end.html" %}
+  </div>
+  <div class="form-actions mt-2"><button class="btn btn-primary btn-lg" type="submit">{% translate "Отправить заявку" %}</button></div>
+</form>
+{% endblock %}
