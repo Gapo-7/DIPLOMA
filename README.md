@@ -23,7 +23,26 @@
 
 ## Как посмотреть текущий прототип
 
-Откройте `prototype/snapshot/ru/index.html` или `prototype/snapshot/kk/index.html` через локальный HTTP-сервер с корнем `prototype/snapshot/`: страницы используют абсолютные пути `/static/`. Для повторения аудита из корня репозитория выполните `python scripts/audit_snapshot.py`. Инструкцию запуска и тестов самого приложения добавим после появления рабочего кода.
+Откройте `prototype/snapshot/ru/index.html` или `prototype/snapshot/kk/index.html` через локальный HTTP-сервер с корнем `prototype/snapshot/`: страницы используют абсолютные пути `/static/`. Для повторения аудита из корня репозитория выполните `python scripts/audit_snapshot.py`.
+
+## Как запустить приложение
+
+В `app/` начата серверная часть на Django. Сейчас работают публичные формы заявок на оборудование и ремонт на русском и казахском ([ALAU-10](https://gapar1.youtrack.cloud/issue/ALAU-10)). Нужен Python 3.12; команды для PowerShell из корня репозитория:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r app\requirements.txt
+$env:DJANGO_DEBUG = "1"
+.venv\Scripts\python app\manage.py migrate
+.venv\Scripts\python app\manage.py createsuperuser
+.venv\Scripts\python app\manage.py runserver
+```
+
+- Формы: <http://127.0.0.1:8000/ru/> и <http://127.0.0.1:8000/kk/>.
+- Временная очередь менеджера, только просмотр: <http://127.0.0.1:8000/admin/>.
+- Тесты: `.venv\Scripts\python app\manage.py test app`.
+
+Локально используется SQLite, данные для проверки — только вымышленные. Ещё не сделаны: вложения к заявкам, этапы и история обращений, CRM и каталог.
 
 Работу ведём в [YouTrack: Alau Term — diploma project](https://gapar1.youtrack.cloud/projects/ALAU). Там открыты задачи `ALAU-1`–`ALAU-15` с критериями готовности; [список и распределение](docs/predefense/followup/youtrack-plan.md) связывает их с планом. Рамазан приглашён в проект и назначен исполнителем семи задач по документам, публичным формам, RU/KK интерфейсу, проверке и демонстрации. Не записываем пароли, ключи и личные данные в Git; конфигурацию новой серверной части оформим отдельными файлами с заглушками.
 
